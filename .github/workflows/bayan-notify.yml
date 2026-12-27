@@ -1,0 +1,34 @@
+name: إرسال تقارير بيان
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: bayan-notify
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund firebase-admin@13.10.0 nodemailer@6.10.1
+      - run: node notify/bayan-notify.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BAYAN_TEAM_CODE: ${{ secrets.BAYAN_TEAM_CODE }}
+          FIREBASE_DB_URL: https://collection-edae5-default-rtdb.asia-southeast1.firebasedatabase.app
+          PLATFORM_URL: https://mjidsh.github.io/BayanDashboards/
+          NOTIFY_CHANNEL: ${{ vars.NOTIFY_CHANNEL }}
+          NOTIFY_REPORTS: ${{ vars.NOTIFY_REPORTS }}
+          RESEND_ON_UPDATE: ${{ vars.RESEND_ON_UPDATE }}
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: '465'
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
